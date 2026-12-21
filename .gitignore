@@ -1,0 +1,17 @@
+# segredos
+.env
+
+# ambiente virtual
+.venv
+
+# cache de python
+__pycache__/
+*.pyc
+
+# cache das ferramentas
+.pytest_cache/
+.ruff_cache/
+
+# editor
+.vscode/
+.idea/
