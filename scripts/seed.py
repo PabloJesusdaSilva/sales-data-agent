@@ -1,3 +1,8 @@
+import random
+
+from decimal import Decimal
+from datetime import date, timedelta
+
 from src.db.connection import get_connection
 
 def reset_tables(conn) -> None:
@@ -38,8 +43,47 @@ def seed_customers(conn) -> None:
             (name, region_ids[region], segment)
         )
 
+def seed_products(conn) -> None:
+    products = [
+        ("Café Tradicional 500g",   "café",         Decimal("18.90")),
+        ("Café Extraforte 500g",    "café",         Decimal("19.90")),
+        ("Café em Grãos 1kg",       "café",         Decimal("54.90")),
+        ("Cápsulas Espresso 10un",  "cápsulas",     Decimal("21.50")),
+        ("Cappuccino 200g",         "solúveis",     Decimal("16.90")),
+        ("Achocolatado 400g",       "solúveis",     Decimal("9.90")),
+        ("Filtro de Papel 103",     "acessórios",   Decimal("6.50")),
+        ("Refresco em Pó 25g",      "refrescos",    Decimal("1.50")),
+    ]
+
+    sql = "INSERT INTO products(nm_product, ds_category, vl_price) VALUES (%s, %s, %s)"
+    for name, category, price in products:
+        conn.execute(
+            sql,
+            (name, category, price)
+        )
+
+def seed_orders(conn) -> None:
+    rows = conn.execute("SELECT cd_customer FROM customers ORDER BY cd_customer").fetchall()
+    customer_ids = [row[0] for row in rows]
+
+    start = date(2026, 7, 1)
+    statuses = ["faturado", "aberto", "cancelado"]
+    sql = "INSERT INTO orders(cd_customer, dt_order, ds_status) VALUES (%s, %s, %s)"
+
+    for _ in range(200):
+        status = random.choices(statuses, weights=[80, 12, 8])[0]
+        customer_id = random.choice(customer_ids)
+        order_date = start + timedelta(days=random.randint(0, 175))
+        conn.execute(
+            sql,
+            (customer_id, order_date, status)
+        )
+
 if __name__ == "__main__":
+    random.seed(42)
     with get_connection() as conn:
         reset_tables(conn)
         seed_regions(conn)
         seed_customers(conn)
+        seed_products(conn)
+        seed_orders(conn)
