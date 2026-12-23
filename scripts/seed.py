@@ -79,6 +79,25 @@ def seed_orders(conn) -> None:
             (customer_id, order_date, status)
         )
 
+def seed_order_items(conn) -> None:
+    order_rows = conn.execute("SELECT cd_order FROM orders ORDER BY cd_order").fetchall()
+    order_ids = [row[0] for row in order_rows]
+
+    products = conn.execute(
+        "SELECT cd_product, vl_price FROM products ORDER BY cd_product"
+    ).fetchall()
+
+    sql = "INSERT INTO order_items(cd_order, cd_product, qt_quantity, vl_unit_price) VALUES(%s, %s, %s, %s)"
+
+    for order_id in order_ids:
+        chosen = random.sample(products, k=random.randint(1, 4))
+        for product_id, price in chosen:
+            quantity = random.randint(1, 20)
+            conn.execute(
+                sql,
+                (order_id, product_id, quantity, price)
+            )
+
 if __name__ == "__main__":
     random.seed(42)
     with get_connection() as conn:
@@ -87,3 +106,4 @@ if __name__ == "__main__":
         seed_customers(conn)
         seed_products(conn)
         seed_orders(conn)
+        seed_order_items(conn)
