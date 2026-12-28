@@ -39,3 +39,22 @@ def get_revenue_by_product(conn: psycopg.Connection, start_date: str, end_date: 
     rows = conn.execute(sql, (start_date, end_date)).fetchall()
     data = [{"product": product, "quantity": quantity, "revenue": revenue} for product, quantity, revenue in rows]
     return {"status": "success", "data": data}
+
+def get_revenue_by_month(conn: psycopg.Connection, start_date: str, end_date: str) -> dict:
+      sql = """
+      SELECT
+              TO_CHAR(o.dt_order, 'YYYY-MM') AS ds_month
+            , COUNT(DISTINCT o.cd_order) AS qt_orders
+            , SUM(i.qt_quantity * i.vl_unit_price) AS vl_revenue
+      FROM order_items i
+      JOIN orders o ON o.cd_order = i.cd_order
+      WHERE 1=1
+            AND o.ds_status = 'faturado'
+            AND o.dt_order BETWEEN %s AND %s
+      GROUP BY ds_month
+      ORDER BY ds_month
+      """
+
+      rows = conn.execute(sql, (start_date, end_date)).fetchall()
+      data = [{"month": month, "orders": orders, "revenue": revenue} for month, orders, revenue in rows]
+      return {"status": "success", "data": data}

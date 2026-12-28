@@ -1,7 +1,7 @@
 import pytest
 
 from src.db.connection import get_connection
-from src.tools.sales import get_revenue_by_region, get_revenue_by_product
+from src.tools.sales import get_revenue_by_region, get_revenue_by_product, get_revenue_by_month
 
 @pytest.fixture
 def conn():
@@ -21,3 +21,12 @@ def test_region_and_product_totals_match(conn):
 
     assert region_total > 0
     assert region_total == product_total
+
+def test_month_and_regions_totals_match(conn):
+    months = get_revenue_by_month(conn, "2026-07-01", "2026-12-23")
+    regions = get_revenue_by_region(conn, "2026-07-01", "2026-12-23")
+    month_total = sum(item["revenue"] for item in months["data"])
+    region_total = sum(item["revenue"] for item in regions["data"])
+
+    assert month_total == region_total
+    assert region_total > 0
