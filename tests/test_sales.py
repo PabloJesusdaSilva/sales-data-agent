@@ -52,5 +52,5 @@ def test_month_returns_error_for_invalid_date(conn):
 
 
 def test_region_return_error_for_inverted_period(conn):
-    result = get_revenue_by_region(conn, "2026-12-23", "2026-02-30")
+    result = get_revenue_by_region(conn, "2026-12-23", "2026-07-01")
     assert result["status"] == "error"
