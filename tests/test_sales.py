@@ -1,7 +1,7 @@
 import pytest
 
 from src.db.connection import get_connection
-from src.tools.sales import get_revenue_by_region, get_revenue_by_product, get_revenue_by_month
+from src.tools.sales import get_revenue_by_region, get_revenue_by_product, get_revenue_by_month, _validate_period
 
 @pytest.fixture
 def conn():
@@ -30,3 +30,11 @@ def test_month_and_regions_totals_match(conn):
 
     assert month_total == region_total
     assert region_total > 0
+
+def test_region_returns_error_for_invalid_date(conn):
+    result = get_revenue_by_region(conn, "2026-02-30", "2026-12-23")
+    assert result["status"] == "error"
+
+def test_month_returns_error_for_invalid_date(conn):
+    result = get_revenue_by_month(conn, "2026-02-30", "2026-12-23")
+    assert result["status"] == "error"
