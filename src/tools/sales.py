@@ -2,6 +2,7 @@ import psycopg
 
 from datetime import date
 
+
 def _validate_period(start_date: str, end_date: str) -> str | None:
     try:
         start = date.fromisoformat(start_date)
@@ -12,12 +13,15 @@ def _validate_period(start_date: str, end_date: str) -> str | None:
     if start > end:
         return "The start date is later than the end date."
 
-def get_revenue_by_region(conn: psycopg.Connection, start_date: str, end_date: str) -> dict:
-      error = _validate_period(start_date, end_date)
-      if error:
-            return {"status": "error", "message": error}
 
-      sql = """
+def get_revenue_by_region(
+    conn: psycopg.Connection, start_date: str, end_date: str
+) -> dict:
+    error = _validate_period(start_date, end_date)
+    if error:
+        return {"status": "error", "message": error}
+
+    sql = """
       SELECT 
             r.nm_region
             , SUM(i.qt_quantity * i.vl_unit_price) AS vl_revenue
@@ -32,16 +36,19 @@ def get_revenue_by_region(conn: psycopg.Connection, start_date: str, end_date: s
       ORDER BY vl_revenue DESC
       """
 
-      rows = conn.execute(sql, (start_date, end_date)).fetchall()
-      data = [{"region": region, "revenue": revenue} for region, revenue in rows]
-      return {"status": "success", "data": data}
+    rows = conn.execute(sql, (start_date, end_date)).fetchall()
+    data = [{"region": region, "revenue": revenue} for region, revenue in rows]
+    return {"status": "success", "data": data}
 
-def get_revenue_by_product(conn: psycopg.Connection, start_date: str, end_date: str) -> dict:
-      error = _validate_period(start_date, end_date)
-      if error:
-            return {"status": "error", "message": error}
-            
-      sql = """
+
+def get_revenue_by_product(
+    conn: psycopg.Connection, start_date: str, end_date: str
+) -> dict:
+    error = _validate_period(start_date, end_date)
+    if error:
+        return {"status": "error", "message": error}
+
+    sql = """
       SELECT
             p.nm_product
             , SUM(i.qt_quantity) AS qt_sold
@@ -56,16 +63,22 @@ def get_revenue_by_product(conn: psycopg.Connection, start_date: str, end_date: 
       ORDER BY vl_revenue DESC
       """
 
-      rows = conn.execute(sql, (start_date, end_date)).fetchall()
-      data = [{"product": product, "quantity": quantity, "revenue": revenue} for product, quantity, revenue in rows]
-      return {"status": "success", "data": data}
+    rows = conn.execute(sql, (start_date, end_date)).fetchall()
+    data = [
+        {"product": product, "quantity": quantity, "revenue": revenue}
+        for product, quantity, revenue in rows
+    ]
+    return {"status": "success", "data": data}
 
-def get_revenue_by_month(conn: psycopg.Connection, start_date: str, end_date: str) -> dict:
-      error = _validate_period(start_date, end_date)
-      if error:
-            return {"status": "error", "message": error}
 
-      sql = """
+def get_revenue_by_month(
+    conn: psycopg.Connection, start_date: str, end_date: str
+) -> dict:
+    error = _validate_period(start_date, end_date)
+    if error:
+        return {"status": "error", "message": error}
+
+    sql = """
       SELECT
               TO_CHAR(o.dt_order, 'YYYY-MM') AS ds_month
             , COUNT(DISTINCT o.cd_order) AS qt_orders
@@ -79,6 +92,9 @@ def get_revenue_by_month(conn: psycopg.Connection, start_date: str, end_date: st
       ORDER BY ds_month
       """
 
-      rows = conn.execute(sql, (start_date, end_date)).fetchall()
-      data = [{"month": month, "orders": orders, "revenue": revenue} for month, orders, revenue in rows]
-      return {"status": "success", "data": data}
+    rows = conn.execute(sql, (start_date, end_date)).fetchall()
+    data = [
+        {"month": month, "orders": orders, "revenue": revenue}
+        for month, orders, revenue in rows
+    ]
+    return {"status": "success", "data": data}

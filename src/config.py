@@ -3,11 +3,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def _require(name: str) -> str:
     value = os.getenv(name)
     if not value:
         raise RuntimeError(f"Variável de ambiente obrigatória ausente: {name}")
     return value
+
 
 # AWS
 AWS_PROFILE = os.getenv("AWS_PROFILE")
