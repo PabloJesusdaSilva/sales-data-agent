@@ -13,6 +13,8 @@ def _validate_period(start_date: str, end_date: str) -> str | None:
     if start > end:
         return "The start date is later than the end date."
 
+    return None
+
 
 def get_revenue_by_region(
     conn: psycopg.Connection, start_date: str, end_date: str
