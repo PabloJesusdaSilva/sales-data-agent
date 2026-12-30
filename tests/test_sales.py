@@ -19,6 +19,10 @@ def test_reader_cannot_delete(conn):
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute("DELETE FROM order_items WHERE 1=0")
 
+def test_reader_query_times_out(conn):
+    with pytest.raises(psycopg.errors.QueryCanceled):
+        conn.execute("SELECT pg_sleep(10)")
+
 def test_region_returns_empty_list_without_sales(conn):
     result = get_revenue_by_region(conn, "2025-01-01", "2025-01-31")
 
